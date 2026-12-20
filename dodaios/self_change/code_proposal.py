@@ -108,8 +108,8 @@ def prepare(repo: Path, patch: Path, worktree: Path, tests: tuple[str, ...]) -> 
     _git(worktree, "apply", "--index", str(patch))
     files = _staged_files(worktree)
     for test in tests:
-        path = worktree / test.split("::", 1)[0]
-        if not path.is_file() or not path.resolve().is_relative_to(worktree):
+        test_path = worktree / test.split("::", 1)[0]
+        if not test_path.is_file() or not test_path.resolve().is_relative_to(worktree):
             raise ProposalError(f"Test does not exist in the worktree: {test}")
     try:
         result = subprocess.run(
