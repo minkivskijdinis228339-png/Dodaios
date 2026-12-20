@@ -288,6 +288,19 @@ def _refusal_language(resolved: object, text: str) -> str:
     return detected if detected in _REFUSALS else DEFAULT_LOCALE
 
 
+def _does_not_require_lookup(normalised: str) -> bool:
+    if (
+        _GENERAL_ADVICE_RE.search(normalised)
+        and not _ADVICE_DATA_RE.search(normalised)
+        and normalised.count("?") <= 1
+        and ("?" not in normalised or normalised.endswith("?"))
+    ):
+        return True
+    if _DEFINITION_RE.search(normalised) and not _OWNERSHIP_RE.search(normalised):
+        return True
+    return not _LOOKUP_SHAPE_RE.search(normalised)
+
+
 def check_evidence_domain(
     text: str,
     *,
@@ -325,16 +338,7 @@ def check_evidence_domain(
 
         if _CONFIGURATION_REQUEST.search(t) or requests_routine_creation(t):
             return _PASS
-    if (
-        _GENERAL_ADVICE_RE.search(normalised)
-        and not _ADVICE_DATA_RE.search(normalised)
-        and normalised.count("?") <= 1
-        and ("?" not in normalised or normalised.endswith("?"))
-    ):
-        return _PASS
-    if _DEFINITION_RE.search(normalised) and not _OWNERSHIP_RE.search(normalised):
-        return _PASS
-    if not _LOOKUP_SHAPE_RE.search(normalised):
+    if _does_not_require_lookup(normalised):
         return _PASS
 
     matched_domain = ""
