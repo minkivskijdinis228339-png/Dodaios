@@ -7,6 +7,7 @@ Usage:
     python -m dodaios serve          # Headless: API + WebSocket + browser UI
     python -m dodaios update         # Update to the newest published version
                                     #   (``--check`` only reports)
+    python -m dodaios self-code      # Prepare a local, review-only code proposal
     python -m dodaios --tray         # Tray icon only, no backend, no window
     python -m dodaios --wizard       # Terminal setup wizard (explicit opt-in,
                                     #   e.g. SSH-only hosts)
@@ -50,7 +51,9 @@ if len(sys.argv) >= 2 and sys.argv[1] == "--relauncher":
 # The background agent service of a frozen build, same reason: no ``-m`` to
 # start ``dodaios.ui.web.launcher --background-service`` with
 # (see dodaios/core/background_service.py).
-if len(sys.argv) >= 2 and sys.argv[1] in {"--background-service", "--persistent-server", "--connect"}:
+if len(sys.argv) >= 2 and sys.argv[1] in {
+    "--background-service", "--persistent-server", "--connect"
+}:
     from dodaios.ui.web.launcher import main as _launcher_main
 
     raise SystemExit(_launcher_main(sys.argv[1:]))
@@ -93,7 +96,7 @@ if sys.platform == "win32":
     try:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[union-attr]
         sys.stderr.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[union-attr]
-    except (AttributeError, OSError):  # Non-console streams may not expose encoding controls; retain their defaults.
+    except (AttributeError, OSError):  # Non-console streams may lack encoding controls.
         pass
 
 # ``jarvis update`` replaces the installed packages, and Windows cannot replace
@@ -104,6 +107,11 @@ if len(sys.argv) >= 2 and sys.argv[1] == "update":
     from dodaios.cli.app_update import main as _update_main
 
     raise SystemExit(_update_main(sys.argv[2:]))
+
+if sys.argv[1:2] == ["self-code"]:
+    from dodaios.self_change.code_proposal import main as _self_code_main
+
+    raise SystemExit(_self_code_main(sys.argv[2:]))
 
 from dodaios import __version__
 from dodaios.cli.command_name import main_command
@@ -217,11 +225,12 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "command",
         nargs="?",
-        choices=["serve", "update"],
+        choices=["serve", "update", "self-code"],
         help="serve: start the headless web UI (browser/server, no desktop) — "
              "the cloud-first path for a VPS, Mac or Linux. Open the printed URL. "
              "update: install the newest published version "
-             f"(`{command} update --check` only reports).",
+             f"(`{command} update --check` only reports). "
+             "self-code: prepare a local code proposal for review.",
     )
     return parser
 
@@ -602,6 +611,15 @@ def _run_control(argv: list[str]) -> int:
         return code if isinstance(code, int) else 1
 
 
+def _run_local_command(raw: list[str]) -> int:
+    if raw[0] == "self-code":
+        from dodaios.self_change.code_proposal import main as command_main
+    else:
+        from dodaios.cli.app_update import main as command_main
+
+    return command_main(raw[1:])
+
+
 def main(argv: list[str] | None = None) -> int:
     # GUI launches (Finder/Dock on macOS, tray relaunch on Windows) start with
     # a minimal PATH that misses Homebrew/npm/winget install dirs — augment it
@@ -611,10 +629,8 @@ def main(argv: list[str] | None = None) -> int:
     ensure_cli_paths()
 
     raw = list(sys.argv[1:] if argv is None else argv)
-    if raw[:1] == ["update"]:
-        from dodaios.cli.app_update import main as update_main
-
-        return update_main(raw[1:])
+    if raw[:1] in (["update"], ["self-code"]):
+        return _run_local_command(raw)
     # Unified entry point: `jarvis <group> ...` (or a control-global option like
     # `--json`) drives the control CLI; bare `jarvis`, `jarvis serve`, and every
     # launcher flag (`--wizard`, `--check`, …) keep their existing behavior.
