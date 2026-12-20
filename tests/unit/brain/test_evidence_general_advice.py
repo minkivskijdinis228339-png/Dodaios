@@ -14,7 +14,7 @@ def _verdict(text):
 def test_general_advice_does_not_require_account_access():
     for text in (
         "What is the best way to organize tasks?",
-        "Was ist der beste Weg, Aufgaben zu organisieren?",
+        "Was ist der beste Weg, Aufgaben zu organisieren?",  # i18n-allow: German input fixture
     ):
         assert _verdict(text).kind == "pass", text
 

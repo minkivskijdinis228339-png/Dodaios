@@ -58,7 +58,7 @@ _OWNERSHIP_RE = re.compile(
 # General advice does not require access to an account. Keep this narrow:
 # a question that also asks about personal or current data stays gated.
 _GENERAL_ADVICE_RE = re.compile(
-    r"^(?:what is the best way to\b|was ist der beste weg\b)"
+    r"^(?:what is the best way to\b|was ist der beste weg\b)"  # i18n-allow: German input matching
 )
 _ADVICE_DATA_RE = re.compile(
     r"\b(my|our|meine\w*|mein|unsere\w*|unser|today|tomorrow|heute|morgen|"
