@@ -41,9 +41,10 @@ _LOOKUP_SHAPE_RE = re.compile(
 )
 
 # Definitional/explanatory questions are general knowledge, not a data lookup
-# (e.g. the German "Was ist ein Pull Request?") — never force a tool call for them.  # i18n-allow: quoted German input example
+# (e.g. "Was ist ein Pull Request?")  # i18n-allow: input example
+# Never force a tool call for these questions.
 _DEFINITION_RE = re.compile(
-    r"\b(was ist ein|was ist eine|was sind|was bedeutet|wofuer steht|"  # i18n-allow: German input-matching data
+    r"\b(was ist ein|was ist eine|was sind|was bedeutet|wofuer steht|"  # i18n-allow: input data
     r"what is a|what is an|what are|what does|explain|erklaer)\b"
 )
 
