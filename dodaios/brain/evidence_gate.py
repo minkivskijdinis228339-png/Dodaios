@@ -54,6 +54,16 @@ _OWNERSHIP_RE = re.compile(
     r"\b(mein|meine|meinem|meinen|meines|my|our|unser|unsere|unserem|unseren)\b"
 )
 
+# General advice does not require access to an account. Keep this narrow:
+# a question that also asks about personal or current data stays gated.
+_GENERAL_ADVICE_RE = re.compile(
+    r"^(?:what is the best way to\b|was ist der beste weg\b)"
+)
+_ADVICE_DATA_RE = re.compile(
+    r"\b(my|our|meine\w*|mein|unsere\w*|unser|today|tomorrow|heute|morgen|"
+    r"latest|current|currently|aktuell\w*|neueste\w*|and|then|und|dann)\b"
+)
+
 
 # Everything that is not a letter or a digit separates two identifier tokens:
 # "mcp__google_calendar__list-events" carries the tokens that matter.
@@ -315,6 +325,13 @@ def check_evidence_domain(
 
         if _CONFIGURATION_REQUEST.search(t) or requests_routine_creation(t):
             return _PASS
+    if (
+        _GENERAL_ADVICE_RE.search(normalised)
+        and not _ADVICE_DATA_RE.search(normalised)
+        and normalised.count("?") <= 1
+        and ("?" not in normalised or normalised.endswith("?"))
+    ):
+        return _PASS
     if _DEFINITION_RE.search(normalised) and not _OWNERSHIP_RE.search(normalised):
         return _PASS
     if not _LOOKUP_SHAPE_RE.search(normalised):
